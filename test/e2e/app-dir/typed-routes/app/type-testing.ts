@@ -1,0 +1,4 @@
+
+
+type ValidPage = PageProps<'/dashboard'>
+

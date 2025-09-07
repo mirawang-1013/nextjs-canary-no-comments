@@ -1,0 +1,42 @@
+
+
+import { io } from './utils'
+
+let webCrypto: typeof crypto
+if (process.env.NEXT_RUNTIME === 'edge') {
+  webCrypto = crypto
+} else {
+  if (typeof crypto === 'undefined') {
+    
+    webCrypto = (require('node:crypto') as typeof import('node:crypto'))
+      .webcrypto
+  } else {
+    webCrypto = crypto
+  }
+}
+
+const getRandomValuesExpression = '`crypto.getRandomValues()`'
+try {
+  const _getRandomValues = webCrypto.getRandomValues
+  webCrypto.getRandomValues = function getRandomValues() {
+    io(getRandomValuesExpression, 'crypto')
+    return _getRandomValues.apply(webCrypto, arguments as any)
+  }
+} catch {
+  console.error(
+    `Failed to install ${getRandomValuesExpression} extension. When using \`experimental.cacheComponents\` calling this function will not correctly trigger dynamic behavior.`
+  )
+}
+
+const randomUUIDExpression = '`crypto.randomUUID()`'
+try {
+  const _randomUUID = webCrypto.randomUUID
+  webCrypto.randomUUID = function randomUUID() {
+    io(randomUUIDExpression, 'crypto')
+    return _randomUUID.apply(webCrypto, arguments as any)
+  } as typeof _randomUUID
+} catch {
+  console.error(
+    `Failed to install ${getRandomValuesExpression} extension. When using \`experimental.cacheComponents\` calling this function will not correctly trigger dynamic behavior.`
+  )
+}

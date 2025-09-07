@@ -1,0 +1,5 @@
+"use strict";
+
+
+var import_load = require("./load");
+module.exports = (0, import_load.load)({ WeakRef: global.WeakRef });

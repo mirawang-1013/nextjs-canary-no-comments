@@ -1,0 +1,24 @@
+
+import React from 'react'
+import Router, { withRouter } from 'next/router'
+
+export default withRouter(({ router }) => {
+  React.useEffect(() => {
+    Router.events.on('routeChangeComplete', () => {})
+    
+    Router.events.on('event', () => {})
+    Router.prefetch('/page')
+    Router.push
+    Router.back
+    Router.reload
+
+    router.events.on('routeChangeComplete', () => {})
+    
+    router.events.on('event', () => {})
+    router.prefetch('/page')
+    router.push
+    router.back
+    router.reload
+  })
+  return <>{router.pathname}</>
+})

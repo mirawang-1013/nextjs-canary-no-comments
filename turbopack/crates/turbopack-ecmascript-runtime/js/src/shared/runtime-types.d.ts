@@ -1,0 +1,134 @@
+
+
+type CurrentScript = { getAttribute: (name: string) => string | null }
+type ChunkListPath = string & { readonly brand: unique symbol }
+type ChunkListScript = CurrentScript & { readonly brand: unique symbol }
+type ChunkPath = string & { readonly brand: unique symbol }
+type ChunkScript = CurrentScript & { readonly brand: unique symbol }
+type ChunkUrl = string & { readonly brand: unique symbol }
+
+type DependencySpecifier = string
+
+type ModuleId = string | number
+
+interface Exports {
+  __esModule?: boolean
+
+  [key: string]: any
+}
+
+type ChunkData =
+  | ChunkPath
+  | {
+      path: ChunkPath
+      included: ModuleId[]
+      excluded: ModuleId[]
+      moduleChunks: ChunkPath[]
+    }
+
+type CommonJsRequire = (moduleId: ModuleId) => Exports
+type RuntimeRequire = (request: string) => Exports
+type ModuleContextFactory = (map: ModuleContextMap) => ModuleContext
+type EsmImport = (
+  moduleId: ModuleId,
+  allowExportDefault: boolean
+) => EsmNamespaceObject | Promise<EsmNamespaceObject>
+type InvokeAsyncLoader = (moduleId: ModuleId) => Promise<Exports>
+type EsmExport = (
+  exportGetters: Record<string, () => any>,
+  id: ModuleId | undefined
+) => void
+type ExportValue = (value: any, id: ModuleId | undefined) => void
+type ExportNamespace = (namespace: any, id: ModuleId | undefined) => void
+type DynamicExport = (
+  object: Record<string, any>,
+  id: ModuleId | undefined
+) => void
+
+type LoadChunk = (chunkPath: ChunkPath) => Promise<any> | undefined
+type LoadChunkByUrl = (chunkUrl: ChunkUrl) => Promise<any> | undefined
+type LoadWebAssembly = (
+  wasmChunkPath: ChunkPath,
+  edgeModule: () => WebAssembly.Module,
+  imports: WebAssembly.Imports
+) => Exports
+type LoadWebAssemblyModule = (
+  wasmChunkPath: ChunkPath,
+  edgeModule: () => WebAssembly.Module
+) => WebAssembly.Module
+
+type ModuleCache<M> = Record<ModuleId, M>
+
+type ModuleFactories = Map<ModuleId, Function>
+
+
+
+type CompressedModuleFactories = Array<ModuleId | Function>
+
+type RelativeURL = (inputUrl: string) => void
+type ResolvePathFromModule = (moduleId: string) => string
+
+type AsyncModule = (
+  body: (
+    handleAsyncDependencies: (
+      deps: Dep[]
+    ) => Exports[] | Promise<() => Exports[]>,
+    asyncResult: (err?: any) => void
+  ) => void,
+  hasAwait: boolean
+) => void
+
+type ResolveAbsolutePath = (modulePath?: string) => string
+type GetWorkerBlobURL = (chunks: ChunkPath[]) => string
+
+type ExternalRequire = (
+  id: DependencySpecifier,
+  thunk: () => any,
+  esm?: boolean
+) => Exports | EsmNamespaceObject
+type ExternalImport = (
+  id: DependencySpecifier
+) => Promise<Exports | EsmNamespaceObject>
+
+interface Module {
+  exports: Function | Exports | Promise<Exports> | AsyncModulePromise
+  error: Error | undefined
+  id: ModuleId
+  namespaceObject?:
+    | EsmNamespaceObject
+    | Promise<EsmNamespaceObject>
+    | AsyncModulePromise<EsmNamespaceObject>
+}
+
+interface ModuleWithDirection extends Module {
+  children: ModuleId[]
+  parents: ModuleId[]
+}
+
+interface TurbopackBaseContext<M> {
+  a: AsyncModule
+  e: Exports
+  r: CommonJsRequire
+  t: RuntimeRequire
+  f: ModuleContextFactory
+  i: EsmImport
+  A: InvokeAsyncLoader
+  s: EsmExport
+  j: DynamicExport
+  v: ExportValue
+  n: ExportNamespace
+  m: Module
+  c: ModuleCache<M>
+  M: ModuleFactories
+  l: LoadChunk
+  L: LoadChunkByUrl
+  w: LoadWebAssembly
+  u: LoadWebAssemblyModule
+  P: ResolveAbsolutePath
+  U: RelativeURL
+  b: GetWorkerBlobURL
+  x: ExternalRequire
+  y: ExternalImport
+  z: CommonJsRequire
+  g: typeof globalThis
+}

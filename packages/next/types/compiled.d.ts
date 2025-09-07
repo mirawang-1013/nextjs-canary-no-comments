@@ -1,0 +1,74 @@
+
+
+
+
+
+declare module 'next/dist/compiled/next-devtools'
+
+declare module 'next/dist/compiled/webpack/webpack' {
+  export function init(): void
+  export let BasicEvaluatedExpression: any
+  export let GraphHelpers: any
+  export let sources: any
+  export let StringXor: any
+  
+  export type LoaderDefinitionFunction<T> = any
+  namespace webpack {
+    export type Compiler = any
+    export type WebpackPluginInstance = any
+    export type Compilation = any
+    export type Module = any
+    export type Stats = any
+    export type Template = any
+    export type RuntimeModule = any
+    export type RuntimeGlobals = any
+    export type NormalModule = any
+    export type ResolvePluginInstance = any
+    export type Configuration = any
+    export type ResolveOptions = any
+    
+    export type LoaderContext<T> = any
+    export type RuleSetUseItem = any
+    export type EntryObject = any
+    export type Chunk = any
+    export type ChunkGroup = any
+    export type DefinePlugin = any
+    
+    namespace sources {
+      export type RawSource = any
+    }
+  }
+  export var webpack: any
+}
+
+declare module 'next/dist/compiled/superstruct' {
+  
+  export type Struct<T, S> = any
+  
+  export type Infer<T = any> = any
+  
+  export type Describe<T> = any
+}
+
+declare module 'next/dist/compiled/jest-worker' {
+  export class Worker {
+    constructor(...args: any[])
+    end(): any
+  }
+}
+
+declare module 'next/dist/compiled/amphtml-validator' {
+  export type Validator = {
+    validateString(html: string): Promise<any>
+  }
+  export function getInstance(validatorPath: string): Promise<Validator>
+  export type ValidationError = any
+}
+
+declare module 'react-server-dom-webpack/server'
+declare module 'react-server-dom-webpack/static'
+
+declare module 'VAR_MODULE_GLOBAL_ERROR'
+declare module 'VAR_USERLAND'
+declare module 'VAR_MODULE_DOCUMENT'
+declare module 'VAR_MODULE_APP'

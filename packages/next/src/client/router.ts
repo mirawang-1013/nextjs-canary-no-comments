@@ -1,0 +1,182 @@
+
+import React from 'react'
+import Router from '../shared/lib/router/router'
+import type { NextRouter } from '../shared/lib/router/router'
+import { RouterContext } from '../shared/lib/router-context.shared-runtime'
+import isError from '../lib/is-error'
+
+type SingletonRouterBase = {
+  router: Router | null
+  readyCallbacks: Array<() => any>
+  ready(cb: () => any): void
+}
+
+export { Router }
+
+export type { NextRouter }
+
+export type SingletonRouter = SingletonRouterBase & NextRouter
+
+const singletonRouter: SingletonRouterBase = {
+  router: null, 
+  readyCallbacks: [],
+  ready(callback: () => void) {
+    if (this.router) return callback()
+    if (typeof window !== 'undefined') {
+      this.readyCallbacks.push(callback)
+    }
+  },
+}
+
+
+const urlPropertyFields = [
+  'pathname',
+  'route',
+  'query',
+  'asPath',
+  'components',
+  'isFallback',
+  'basePath',
+  'locale',
+  'locales',
+  'defaultLocale',
+  'isReady',
+  'isPreview',
+  'isLocaleDomain',
+  'domainLocales',
+] as const
+const routerEvents = [
+  'routeChangeStart',
+  'beforeHistoryChange',
+  'routeChangeComplete',
+  'routeChangeError',
+  'hashChangeStart',
+  'hashChangeComplete',
+] as const
+export type RouterEvent = (typeof routerEvents)[number]
+
+const coreMethodFields = [
+  'push',
+  'replace',
+  'reload',
+  'back',
+  'prefetch',
+  'beforePopState',
+] as const
+
+
+Object.defineProperty(singletonRouter, 'events', {
+  get() {
+    return Router.events
+  },
+})
+
+function getRouter(): Router {
+  if (!singletonRouter.router) {
+    const message =
+      'No router instance found.\n' +
+      'You should only use "next/router" on the client side of your app.\n'
+    throw new Error(message)
+  }
+  return singletonRouter.router
+}
+
+urlPropertyFields.forEach((field) => {
+  
+  
+  
+  
+  Object.defineProperty(singletonRouter, field, {
+    get() {
+      const router = getRouter()
+      return router[field] as string
+    },
+  })
+})
+
+coreMethodFields.forEach((field) => {
+  
+  ;(singletonRouter as any)[field] = (...args: any[]) => {
+    const router = getRouter() as any
+    return router[field](...args)
+  }
+})
+
+routerEvents.forEach((event) => {
+  singletonRouter.ready(() => {
+    Router.events.on(event, (...args) => {
+      const eventField = `on${event.charAt(0).toUpperCase()}${event.substring(
+        1
+      )}`
+      const _singletonRouter = singletonRouter as any
+      if (_singletonRouter[eventField]) {
+        try {
+          _singletonRouter[eventField](...args)
+        } catch (err) {
+          console.error(`Error when running the Router event: ${eventField}`)
+          console.error(
+            isError(err) ? `${err.message}\n${err.stack}` : err + ''
+          )
+        }
+      }
+    })
+  })
+})
+
+
+export default singletonRouter as SingletonRouter
+
+
+export { default as withRouter } from './with-router'
+
+
+export function useRouter(): NextRouter {
+  const router = React.useContext(RouterContext)
+  if (!router) {
+    throw new Error(
+      'NextRouter was not mounted. https://nextjs.org/docs/messages/next-router-not-mounted'
+    )
+  }
+
+  return router
+}
+
+
+export function createRouter(
+  ...args: ConstructorParameters<typeof Router>
+): Router {
+  singletonRouter.router = new Router(...args)
+  singletonRouter.readyCallbacks.forEach((cb) => cb())
+  singletonRouter.readyCallbacks = []
+
+  return singletonRouter.router
+}
+
+
+export function makePublicRouterInstance(router: Router): NextRouter {
+  const scopedRouter = router as any
+  const instance = {} as any
+
+  for (const property of urlPropertyFields) {
+    if (typeof scopedRouter[property] === 'object') {
+      instance[property] = Object.assign(
+        Array.isArray(scopedRouter[property]) ? [] : {},
+        scopedRouter[property]
+      ) 
+      continue
+    }
+
+    instance[property] = scopedRouter[property]
+  }
+
+  
+  instance.events = Router.events
+
+  coreMethodFields.forEach((field) => {
+    instance[field] = (...args: any[]) => {
+      return scopedRouter[field](...args)
+    }
+  })
+
+  return instance
+}

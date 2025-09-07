@@ -1,0 +1,2 @@
+export const DYNAMIC_EXPIRE = 300 
+export const RUNTIME_PREFETCH_DYNAMIC_STALE = 30 

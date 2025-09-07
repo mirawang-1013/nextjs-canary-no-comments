@@ -1,0 +1,59 @@
+
+
+import { join } from 'path'
+import {
+  renderViaHTTP,
+  findPort,
+  launchApp,
+  killApp,
+  check,
+} from 'next-test-utils'
+import webdriver from 'next-webdriver'
+
+
+
+const context = {}
+
+describe('getServerSideProps redirects', () => {
+  beforeAll(async () => {
+    context.appPort = await findPort()
+    context.server = await launchApp(join(__dirname, '../'), context.appPort)
+
+    
+    await Promise.all([
+      renderViaHTTP(context.appPort, '/alias-to-main-content'),
+      renderViaHTTP(context.appPort, '/main-content'),
+    ])
+  })
+  afterAll(() => killApp(context.server))
+
+  it('should use a client-side navigation for a rewritten URL', async () => {
+    const browser = await webdriver(context.appPort, '/alias-to-main-content')
+
+    
+    
+    
+    await browser.eval('window.__SAME_PAGE = true')
+
+    await browser.elementByCss('#link-with-rewritten-url').click()
+
+    
+    await browser.waitForElementByCss('.refreshed')
+
+    expect(await browser.eval('window.__SAME_PAGE')).toBe(true)
+  })
+
+  it('should fallback to browser navigation for an unknown URL', async () => {
+    const browser = await webdriver(context.appPort, '/alias-to-main-content')
+
+    
+    await browser.eval('window.__SAME_PAGE = true')
+    await browser.elementByCss('#link-unknown-url').click()
+
+    
+    await check(async () => {
+      const val = await browser.eval('window.__SAME_PAGE')
+      return val ? 'fail' : 'success'
+    }, 'success')
+  })
+})
